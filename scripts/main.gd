@@ -2925,6 +2925,23 @@ func _build_debug_overlay() -> void:
 	_debug_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_debug_label.text = "ZAYRON DEBUG: INICIANDO"
 	layer.add_child(_debug_label)
+	# Version visible en la esquina inferior izquierda, para saber que build es.
+	var vbg := ColorRect.new()
+	vbg.color = Color(0, 0, 0, 0.55)
+	vbg.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	vbg.position = Vector2(0, -44)
+	vbg.size = Vector2(320, 44)
+	vbg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(vbg)
+	var version_label := Label.new()
+	version_label.text = "Zayron DEBUG v2"
+	version_label.add_theme_font_size_override("font_size", 24)
+	version_label.add_theme_color_override("font_color", Color(1, 1, 1))
+	version_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	version_label.position = Vector2(10, -38)
+	version_label.size = Vector2(300, 32)
+	version_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(version_label)
 	var timer := Timer.new()
 	timer.wait_time = 0.5
 	timer.autostart = true
