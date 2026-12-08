@@ -155,27 +155,51 @@ func _notification(what: int) -> void:
 		_save_progress()
 
 
+var _debug_label: Label
+var _debug_status: String = "INICIANDO"
+
 func _ready() -> void:
+	_build_debug_overlay()
+	_debug_step("1 progreso")
 	_load_progress()
+	_debug_step("2 empresa")
 	_initialize_company_records()
 	_mission_target = ROUTE_TARGETS[_selected_route]
 	_passenger_pickup_target = Vector3(0.0, 0.0, (8.0 + _mission_target.z) * 0.5)
 	_mission_target = _passenger_pickup_target
+	_debug_step("3 entorno")
 	_build_environment()
+	_debug_step("4 carretera")
 	_build_oman_test_road()
+	_debug_step("5 cruce")
 	_build_test_intersection()
+	_debug_step("6 vegetacion")
 	_build_oman_roadside_vegetation()
+	_debug_step("7 senales")
 	_build_roadside_signs()
+	_debug_step("8 trafico")
 	_build_traffic_vehicle()
+	_debug_step("9 mision")
 	_build_mission()
+	_debug_step("10 pasajeros")
 	_build_passenger_waiting_group()
+	_debug_step("11 deposito")
 	_build_cargo_depot()
+	_debug_step("12 gasolina")
 	_build_roadside_fuel_station()
+	_debug_step("13 vehiculo")
 	_spawn_vehicle()
+	_debug_step("14 camara")
+	_ensure_camera()
+	_debug_step("15 selector")
 	_build_vehicle_selector()
+	_debug_step("16 hud")
 	_build_mission_hud()
+	_debug_step("17 pausa")
 	_build_pause_menu()
+	_debug_step("18 empresa UI")
 	_build_company_management()
+	_debug_step("LISTO")
 
 func _process(delta: float) -> void:
 	for traffic_index in range(_traffic_vehicles.size()):
@@ -2878,3 +2902,64 @@ func _save_progress() -> void:
 	var save_error := progress.save(SAVE_PATH)
 	if save_error != OK:
 		push_warning("Could not save Zayron Simulator progress. Error: %s" % save_error)
+
+# --- ZAYRON DEBUG (parche diagnostico de Miku, dic 2026) ---
+# Muestra en pantalla en que paso del arranque va el juego y si hay camara.
+# Si no hay camara despues de crear el vehiculo, pone una de emergencia
+# para que el mundo se vea. Se puede quitar cuando el arranque este estable.
+func _build_debug_overlay() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 100
+	add_child(layer)
+	var bg := ColorRect.new()
+	bg.color = Color(0, 0, 0, 0.55)
+	bg.position = Vector2(8, 8)
+	bg.size = Vector2(620, 110)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(bg)
+	_debug_label = Label.new()
+	_debug_label.position = Vector2(16, 14)
+	_debug_label.size = Vector2(604, 100)
+	_debug_label.add_theme_font_size_override("font_size", 26)
+	_debug_label.add_theme_color_override("font_color", Color(1, 1, 1))
+	_debug_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_debug_label.text = "ZAYRON DEBUG: INICIANDO"
+	layer.add_child(_debug_label)
+	var timer := Timer.new()
+	timer.wait_time = 0.5
+	timer.autostart = true
+	timer.timeout.connect(_on_debug_timer)
+	add_child(timer)
+
+
+func _debug_step(text: String) -> void:
+	_debug_status = text
+	_update_debug_label()
+	print("[ZAYRON-DEBUG] ", text)
+
+
+func _update_debug_label() -> void:
+	if not is_instance_valid(_debug_label):
+		return
+	var cam := get_viewport().get_camera_3d()
+	var cam_text := "SI" if is_instance_valid(cam) else "NO"
+	var veh_text := "SI" if is_instance_valid(_active_vehicle) else "NO"
+	_debug_label.text = "PASO: %s\nCAMARA: %s | VEHICULO: %s | FPS: %d" % [_debug_status, cam_text, veh_text, Engine.get_frames_per_second()]
+
+
+func _on_debug_timer() -> void:
+	_update_debug_label()
+
+
+func _ensure_camera() -> void:
+	if is_instance_valid(get_viewport().get_camera_3d()):
+		return
+	var fallback := Camera3D.new()
+	fallback.name = "FallbackCamera"
+	fallback.position = Vector3(0.0, 9.0, 22.0)
+	fallback.rotation_degrees = Vector3(-22.0, 0.0, 0.0)
+	fallback.current = true
+	fallback.fov = 70.0
+	add_child(fallback)
+	_debug_status = _debug_status + " + CAMARA FALLBACK"
+	_update_debug_label()
