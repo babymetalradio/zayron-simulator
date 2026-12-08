@@ -2913,12 +2913,14 @@ func _build_debug_overlay() -> void:
 	add_child(layer)
 	var bg := ColorRect.new()
 	bg.color = Color(0, 0, 0, 0.55)
-	bg.position = Vector2(8, 8)
+	bg.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	bg.position = Vector2(-310, 8)
 	bg.size = Vector2(620, 110)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(bg)
 	_debug_label = Label.new()
-	_debug_label.position = Vector2(16, 14)
+	_debug_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_debug_label.position = Vector2(-302, 14)
 	_debug_label.size = Vector2(604, 100)
 	_debug_label.add_theme_font_size_override("font_size", 26)
 	_debug_label.add_theme_color_override("font_color", Color(1, 1, 1))
@@ -2934,7 +2936,7 @@ func _build_debug_overlay() -> void:
 	vbg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(vbg)
 	var version_label := Label.new()
-	version_label.text = "Zayron DEBUG v2"
+	version_label.text = "Zayron DEBUG v3"
 	version_label.add_theme_font_size_override("font_size", 24)
 	version_label.add_theme_color_override("font_color", Color(1, 1, 1))
 	version_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
